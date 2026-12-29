@@ -44,6 +44,16 @@ public class Gym {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+    @Column(
+            name = "receipt_prefix",
+            nullable = false,
+            unique = true,
+            length = 10
+    )
+    private String receiptPrefix;
+
+    @Column(name = "logo_url", length = 1000)
+    private String logoUrl;
 
     @PrePersist
     public void onCreate() {

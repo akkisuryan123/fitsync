@@ -1,4 +1,4 @@
-package com.fitsync.Membership;
+package com.fitsync.MembershipPlan;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

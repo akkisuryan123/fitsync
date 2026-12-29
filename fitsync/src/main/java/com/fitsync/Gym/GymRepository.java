@@ -25,4 +25,5 @@ public interface GymRepository extends JpaRepository<Gym, Long> {
             Long organizationId,
             String gymName
     );
+    boolean existsByReceiptPrefix(String receiptPrefix);
 }

@@ -1,4 +1,4 @@
-package com.fitsync.Membership;
+package com.fitsync.MembershipPlan;
 
 import com.fitsync.Gym.Gym;
 import com.fitsync.Gym.GymRepository;

@@ -1,4 +1,4 @@
-package com.fitsync.Membership;
+package com.fitsync.MembershipPlan;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;

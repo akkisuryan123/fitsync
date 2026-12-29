@@ -1,10 +1,11 @@
 package com.fitsync.Gym;
 
-import com.fitsync.organization.service.GymService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -13,9 +14,15 @@ import java.util.List;
 public class GymController {
 
     private final GymService gymService;
+    private  final  GymLogoService gymLogoService;
+    private final GymRepository gymRepository;
 
-    public GymController(GymService gymService) {
+    public GymController(GymService gymService,
+                         GymLogoService gymLogoService,
+                         GymRepository gymRepository) {
         this.gymService = gymService;
+        this.gymLogoService=gymLogoService;
+        this.gymRepository=gymRepository;
     }
 
     @PostMapping("/organization/{organizationId}")
@@ -73,5 +80,28 @@ public class GymController {
 
         return ResponseEntity.ok("Gym deactivated successfully");
     }
+
+    @PostMapping(
+            value = "/{gymId}/logo",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<String> uploadGymLogo(
+            @PathVariable Long gymId,
+            @RequestParam("file") MultipartFile file) {
+
+        Gym gym = gymRepository.findById(gymId)
+                .orElseThrow(() ->
+                        new RuntimeException("Gym not found"));
+
+        String logoUrl = gymLogoService.uploadLogo(file);
+
+        gym.setLogoUrl(logoUrl);
+        gymRepository.save(gym);
+
+        return ResponseEntity.ok(
+                "Gym logo uploaded successfully: " + logoUrl
+        );
+    }
+
 
 }

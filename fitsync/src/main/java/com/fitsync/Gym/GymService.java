@@ -1,12 +1,10 @@
-package com.fitsync.organization.service;
+package com.fitsync.Gym;
 
 
+import com.fitsync.Payment.GymReceiptSequence;
+import com.fitsync.Payment.GymReceiptSequenceRepository;
 import com.fitsync.common.enums.GymStatus;
-import com.fitsync.Gym.GymRequestDto;
-import com.fitsync.Gym.GymResponseDto;
-import com.fitsync.Gym.Gym;
 import com.fitsync.organization.entity.Organization;
-import com.fitsync.Gym.GymRepository;
 import com.fitsync.organization.repository.OrganizationRepository;
 
 import org.springframework.stereotype.Service;
@@ -19,13 +17,17 @@ public class GymService {
 
     private final GymRepository gymRepository;
     private final OrganizationRepository organizationRepository;
+    private final GymReceiptSequenceRepository gymReceiptSequenceRepository;
 
     public GymService(
             GymRepository gymRepository,
-            OrganizationRepository organizationRepository) {
+            OrganizationRepository organizationRepository,
+            GymReceiptSequenceRepository gymReceiptSequenceRepository ) {
 
         this.gymRepository = gymRepository;
         this.organizationRepository = organizationRepository;
+        this.gymReceiptSequenceRepository=gymReceiptSequenceRepository;
+
     }
 
     @Transactional
@@ -59,8 +61,16 @@ public class GymService {
         gym.setAddress(requestDto.getAddress());
         gym.setCity(requestDto.getCity());
         gym.setPhone(requestDto.getPhone());
+        gym.setReceiptPrefix(generateReceiptPrefix(gymName));
 
         Gym savedGym = gymRepository.save(gym);
+
+
+        GymReceiptSequence sequence = new GymReceiptSequence();
+        sequence.setGym(savedGym);
+        sequence.setLastReceiptNumber(0L);
+
+        gymReceiptSequenceRepository.save(sequence);
 
         // 4. Return Response DTO
         return GymResponseDto.builder()
@@ -71,6 +81,7 @@ public class GymService {
                 .city(savedGym.getCity())
                 .phone(savedGym.getPhone())
                 .status(savedGym.getStatus())
+                .receiptPrefix(savedGym.getReceiptPrefix())
                 .build();
     }
 
@@ -88,6 +99,7 @@ public class GymService {
                         .city(gym.getCity())
                         .phone(gym.getPhone())
                         .status(gym.getStatus())
+                        .receiptPrefix(gym.getReceiptPrefix())
                         .build())
                 .toList();
     }
@@ -155,6 +167,7 @@ public class GymService {
                 .city(updatedGym.getCity())
                 .phone(updatedGym.getPhone())
                 .status(updatedGym.getStatus())
+                .receiptPrefix(updatedGym.getReceiptPrefix())
                 .build();
     }
 
@@ -170,6 +183,43 @@ public class GymService {
         gym.setStatus(GymStatus.INACTIVE);
 
         gymRepository.save(gym);
+    }
+
+    private String generateReceiptPrefix(String gymName) {
+
+        String cleanName = gymName
+                .toUpperCase()
+                .replaceAll("[^A-Z0-9 ]", " ")
+                .trim()
+                .replaceAll("\\s+", " ");
+
+        String[] words = cleanName.split(" ");
+
+        String basePrefix;
+
+        // First word: maximum 4 characters
+        basePrefix = words[0].substring(
+                0, Math.min(4, words[0].length())
+        );
+
+        // Append first numeric version only
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern.compile("\\b\\d+\\b")
+                        .matcher(cleanName);
+
+        if (matcher.find()) {
+            basePrefix += matcher.group();
+        }
+
+        String uniquePrefix = basePrefix;
+        int counter = 2;
+
+        while (gymRepository.existsByReceiptPrefix(uniquePrefix)) {
+            uniquePrefix = basePrefix + counter;
+            counter++;
+        }
+
+        return uniquePrefix;
     }
 
 }

@@ -33,7 +33,8 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/gyms/organization/**"
+                                "/api/gyms/organization/**",
+                                "/api/gyms/*/logo"
                         ).permitAll()
 
                         .requestMatchers(
@@ -74,6 +75,19 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.PATCH,
                                 "/api/members/*/organization/*/deactivate").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/memberships").permitAll()
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/memberships/**").permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/payments/cash"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/payments/**"
+                        ).permitAll()
 
                         .anyRequest().authenticated()
                 );

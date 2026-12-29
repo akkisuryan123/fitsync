@@ -15,4 +15,5 @@ public class GymResponseDto {
     private String city;
     private String phone;
     private GymStatus status;
+    private String receiptPrefix;
 }
